@@ -1148,7 +1148,7 @@ html.hide-rubrics .mass-inline-r { display: none; }
     /* 비밀번호 창 */
     .pw-dim { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(30,24,18,0.42); }
     .pw-dim[hidden] { display: none; }
-    .pw-box { width: 100%; max-width: 300px; padding: 20px 18px 16px; border-radius: 14px; background: #fffdf8; box-shadow: 0 8px 30px rgba(0,0,0,0.22); text-align: center; }
+    .pw-box { width: 100%; max-width: 300px; padding: 18px; border-radius: 14px; background: #fffdf8; box-shadow: 0 8px 30px rgba(0,0,0,0.22); text-align: center; }
     .pw-cross { color: var(--accent); font-size: 18px; }
     .pw-msg { margin: 4px 0 12px; color: var(--muted); font-size: 12.5px; }
     .pw-input { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; letter-spacing: 0.2em; outline: none; }
@@ -3241,7 +3241,6 @@ html.hide-rubrics .mass-inline-r { display: none; }
         document.body.insertAdjacentHTML("beforeend",
           '<div class="pw-dim ui-font" id="pw-dim" hidden><form class="pw-box" id="pw-box" autocomplete="off">' +
             '<div class="pw-cross" aria-hidden="true">✠</div>' +
-            '<div class="pw-msg">비밀번호를 입력하세요</div>' +
             '<input class="pw-input" id="pw-input" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="비밀번호">' +
             '<div class="pw-btns"><button type="button" class="pw-cancel" id="pw-cancel">취소</button><button type="submit" class="pw-ok">열기</button></div>' +
           "</form></div>");
