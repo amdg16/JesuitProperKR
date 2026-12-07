@@ -1138,6 +1138,31 @@ html.hide-rubrics .mass-inline-r { display: none; }
     @media (min-width: 640px) { .optional-note .nw { white-space: nowrap; } }
     /* 모바일에서도 "참고 · 예수회 공통 …" 줄은 오른쪽 정렬 */
     @media (max-width: 600px) { p.common-ref { text-align: right; } }
+
+    /* 축일 이름 길게 누르기: 글자 선택·메뉴가 뜨지 않게 */
+    #book h1 .h1-name { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: opacity .2s; }
+    #book h1 .h1-name.pressing { opacity: 0.55; }
+    /* 통상문 화면: 고유문으로 돌아가기 */
+    .mass-back-line { margin: 0.5em 0 -0.4em; text-align: center; font-size: 12.5px; }
+    .mass-back-line a { color: var(--muted); text-decoration: none; }
+    .mass-back-line a:hover { color: var(--accent); }
+    /* 비밀번호 창 */
+    .pw-dim { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(30,24,18,0.42); }
+    .pw-dim[hidden] { display: none; }
+    .pw-box { width: 100%; max-width: 300px; padding: 20px 18px 16px; border-radius: 14px; background: #fffdf8; box-shadow: 0 8px 30px rgba(0,0,0,0.22); text-align: center; }
+    .pw-cross { color: var(--accent); font-size: 18px; }
+    .pw-msg { margin: 4px 0 12px; color: var(--muted); font-size: 12.5px; }
+    .pw-input { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; letter-spacing: 0.2em; outline: none; }
+    .pw-input:focus { border-color: var(--accent-light); }
+    .pw-btns { display: flex; gap: 8px; margin-top: 12px; }
+    .pw-btns button { flex: 1; padding: 9px 0; border: 0; border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer; }
+    .pw-cancel { background: #eee9e1; color: var(--ink); }
+    .pw-ok { background: var(--accent); color: #fff; font-weight: 600; }
+    .pw-box.shake { animation: pwshake .35s; }
+    @keyframes pwshake { 0%,100% { transform: none; } 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
+    /* 맨 아래 저작권 표시 */
+    .footer-copy { margin-top: 12px; color: var(--muted); font-size: 10.5px; line-height: 1.7; letter-spacing: 0; word-break: keep-all; }
+    .footer-copy .nw { display: inline-block; }
   </style>
 
   <script>
@@ -1222,6 +1247,10 @@ html.hide-rubrics .mass-inline-r { display: none; }
              width="52" height="52" loading="lazy" decoding="async">
         <div>예수회 고유미사</div>
       </a>
+      <div class="footer-copy">
+        성경·전례문(일부) © 한국천주교중앙협의회, 2026.<br>
+        고유 미사 본문 © 천주교 예수회 한국관구, <span class="nw">『예수회 고유 미사』, 2024.</span>
+      </div>
     </div>
   </main>
 
@@ -1675,7 +1704,6 @@ html.hide-rubrics .mass-inline-r { display: none; }
         nameParts.html +
         (rank ? '<span class="rank-line ui-font">' + rankLabel + "</span>" : "") +
         "</h1>" +
-        modeTabsHtml(mmdd, "proper") +
         '<div class="title-rule" aria-hidden="true"><span>✠</span></div>';
 
       html += '<figure class="saint-figure" id="saint-figure" hidden></figure>';
@@ -1930,7 +1958,6 @@ html.hide-rubrics .mass-inline-r { display: none; }
         '<span class="h1-date h1-label">' + escapeHtml(label) + "</span>" +
         '<span class="h1-name">' + vestmentBadge(block.color) + escapeHtml(block.name) + "</span>" +
         "</h1>" +
-        (state.view === "votive" && block.no ? votiveTabsHtml(block.no, "proper") : "") +
         '<div class="title-rule" aria-hidden="true"><span>✠</span></div>';
       var imgKey = (state.view === "votive") ? (VOTIVE_IMAGE[block.no] || "") : "";
       if (imgKey) html += '<figure class="saint-figure" id="saint-figure" hidden></figure>';
@@ -2942,7 +2969,9 @@ html.hide-rubrics .mass-inline-r { display: none; }
         '<span class="h1-name">' + vestmentBadge(info.color) + escapeHtml(info.title || "") + "</span>" +
         (info.rank ? '<span class="rank-line ui-font">' + rankLabel + "</span>" : "") +
         "</h1>" +
-        (votive ? votiveTabsHtml(votive.no, "mass") : modeTabsHtml(mmdd, "mass")) +
+        '<div class="mass-back-line ui-font">' + (votive
+          ? '<a data-votive="' + escapeHtml(votive.no) + '" href="?votive=' + encodeURIComponent(votive.no) + '">← 고유문으로</a>'
+          : '<a data-date="' + mmdd + '" href="?date=' + mmdd + '">← 고유문으로</a>') + "</div>" +
         '<div class="title-rule" aria-hidden="true"><span>✠</span></div>' +
         '<figure class="saint-figure" id="saint-figure" hidden></figure>' +
         massIntroHtml(votive, rows) +
@@ -3176,10 +3205,122 @@ html.hide-rubrics .mass-inline-r { display: none; }
       return "?date=" + state.date;
     }
 
+    // ─────────────────────────────────────────────
+    // 숨은 통상문: 축일 이름을 길게 누르면 비밀번호 창 → 맞으면 통상문과 함께 보기
+    // (비밀번호는 그대로 적지 않고 바꾼 값만 둠)
+    // ─────────────────────────────────────────────
+    var MASS_UNLOCKED = false;
+    var MASS_KEY = "1b8a452b";
+    function massHash(s) {
+      var h = 0x811c9dc5;
+      s = s + ":jesuitproperkr";
+      for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+      return h.toString(16);
+    }
+    function votiveNoFor(key) {
+      var vs = (DATA && DATA.extra && DATA.extra.votives) || {};
+      if (vs[key] && vs[key].no) return vs[key].no;
+      for (var k in vs) if (vs[k].no === String(key)) return vs[k].no;
+      return null;
+    }
+    function massToProper(st) {
+      var d = String(st.date || "");
+      if (/^v\d$/.test(d)) return { view: "votive", key: d.slice(1), year: st.year };
+      return { view: "day", date: d, year: st.year };
+    }
+    function massTargetFor(st) {
+      if (!st || !DATA) return null;
+      if (st.view === "day" && DATA.info[st.date]) return { view: "mass", date: st.date };
+      if (st.view === "votive") { var no = votiveNoFor(st.key); return no ? { view: "mass", date: "v" + no } : null; }
+      return null;
+    }
+
+    var PW_TARGET = null;
+    function pwEls() {
+      var dim = document.getElementById("pw-dim");
+      if (!dim) {
+        document.body.insertAdjacentHTML("beforeend",
+          '<div class="pw-dim ui-font" id="pw-dim" hidden><form class="pw-box" id="pw-box" autocomplete="off">' +
+            '<div class="pw-cross" aria-hidden="true">✠</div>' +
+            '<div class="pw-msg">비밀번호를 입력하세요</div>' +
+            '<input class="pw-input" id="pw-input" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="비밀번호">' +
+            '<div class="pw-btns"><button type="button" class="pw-cancel" id="pw-cancel">취소</button><button type="submit" class="pw-ok">열기</button></div>' +
+          "</form></div>");
+        dim = document.getElementById("pw-dim");
+        document.getElementById("pw-box").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var inp = document.getElementById("pw-input");
+          if (massHash(String(inp.value || "").trim().toLowerCase()) === MASS_KEY) {
+            var t = PW_TARGET;
+            closeMassPassword();
+            MASS_UNLOCKED = true;
+            if (t) render(t, { push: true, scroll: true });
+          } else {
+            var box = document.getElementById("pw-box");
+            box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+            inp.value = ""; inp.focus();
+          }
+        });
+        document.getElementById("pw-cancel").addEventListener("click", closeMassPassword);
+        dim.addEventListener("click", function (e) { if (e.target === dim) closeMassPassword(); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMassPassword(); });
+      }
+      return dim;
+    }
+    function askMassPassword(target) {
+      if (!target) return;
+      var dim = pwEls();
+      PW_TARGET = target;
+      var inp = document.getElementById("pw-input");
+      inp.value = "";
+      dim.hidden = false;
+      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
+    }
+    function closeMassPassword() {
+      var dim = document.getElementById("pw-dim");
+      if (dim) dim.hidden = true;
+      PW_TARGET = null;
+    }
+
+    (function () {
+      var timer = null, sx = 0, sy = 0, el = null, fired = false;
+      var HOLD = 700;
+      function clear() { if (timer) { clearTimeout(timer); timer = null; } if (el) el.classList.remove("pressing"); el = null; }
+      document.addEventListener("pointerdown", function (e) {
+        fired = false;
+        if (e.button && e.button !== 0) return;
+        var t = e.target && e.target.closest ? e.target.closest("#book h1 .h1-name") : null;
+        if (!t || !currentState || currentState.view === "mass") return;
+        var target = massTargetFor(currentState);
+        if (!target) return;
+        clear();
+        el = t; sx = e.clientX; sy = e.clientY;
+        el.classList.add("pressing");
+        timer = setTimeout(function () { timer = null; fired = true; clear(); askMassPassword(target); }, HOLD);
+      });
+      document.addEventListener("pointermove", function (e) {
+        if (timer && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) clear();
+      });
+      ["pointerup", "pointercancel"].forEach(function (ev) { document.addEventListener(ev, clear); });
+      document.addEventListener("click", function (e) { if (fired) { fired = false; e.preventDefault(); e.stopPropagation(); } }, true);
+      document.addEventListener("contextmenu", function (e) {
+        if (e.target && e.target.closest && e.target.closest("#book h1 .h1-name")) e.preventDefault();
+      });
+    })();
+
     function render(state, opts) {
       opts = opts || {};
       // 고른 해 유지: 새 상태에 해가 정해지지 않았으면 보던 해를 이어받음
       if (state.year === undefined && !opts.fromUrl && currentState && currentState.year) state.year = currentState.year;
+      // 통상문 화면은 비밀번호를 넣고 들어온 동안만. 다른 화면으로 나가면 다시 잠김
+      if (state.view !== "mass") MASS_UNLOCKED = false;
+      else if (!MASS_UNLOCKED) {
+        var want = state;
+        state = massToProper(want);
+        try { window.history.replaceState(state, "", stateToUrl(state)); } catch (e) {}
+        opts = { scroll: opts.scroll, fromUrl: opts.fromUrl };
+        setTimeout(function () { askMassPassword(want); }, 0);
+      }
       currentState = state;
 
       var navHtml = "";
