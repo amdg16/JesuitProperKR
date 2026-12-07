@@ -1141,7 +1141,6 @@ html.hide-rubrics .mass-inline-r { display: none; }
 
     /* 축일 이름 길게 누르기: 글자 선택·메뉴가 뜨지 않게 */
     #book h1 .h1-name { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: opacity .2s; }
-    #book h1 .h1-name.pressing { opacity: 0.55; }
     /* 통상문 화면: 고유문으로 돌아가기 */
     .mass-back-line { margin: 0.5em 0 -0.4em; text-align: center; font-size: 12.5px; }
     .mass-back-line a { color: var(--muted); text-decoration: none; }
@@ -3284,7 +3283,7 @@ html.hide-rubrics .mass-inline-r { display: none; }
 
     (function () {
       var timer = null, sx = 0, sy = 0, el = null, fired = false;
-      var HOLD = 700;
+      var HOLD = 4000;
       function clear() { if (timer) { clearTimeout(timer); timer = null; } if (el) el.classList.remove("pressing"); el = null; }
       document.addEventListener("pointerdown", function (e) {
         fired = false;
