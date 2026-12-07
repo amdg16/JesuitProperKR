@@ -3282,7 +3282,7 @@ html.hide-rubrics .mass-inline-r { display: none; }
 
     (function () {
       var timer = null, sx = 0, sy = 0, el = null, fired = false;
-      var HOLD = 3000;
+      var HOLD = 2500;
       function clear() { if (timer) { clearTimeout(timer); timer = null; } if (el) el.classList.remove("pressing"); el = null; }
       document.addEventListener("pointerdown", function (e) {
         fired = false;
