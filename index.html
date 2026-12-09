@@ -3429,18 +3429,21 @@ html.hide-rubrics .mass-inline-r { display: none; }
     }
 
     function defaultState() {
-      return { view: "day", date: getDefaultDate(todayMMDD(), DATA.dates) };
+      // 올해 남은 고유미사가 없으면(예: 12월 말) 내년 첫 고유미사로
+      var t = todayMMDD(), d = getDefaultDate(t, DATA.dates);
+      return { view: "day", date: d, year: (d < t) ? thisYear() + 1 : null };
     }
-
+    
     function initialState() {
       var params = null;
       try { params = new URLSearchParams(window.location.search); } catch (e) {}
       var py = params ? Number(params.get("year")) : 0;
       var yr = (py >= 2000 && py <= 2999) ? py : null;
       var st0 = initialStateBase(params);
-      st0.year = yr;
+      st0.year = yr || st0.year || null;
       return st0;
     }
+    
     function initialStateBase(params) {
       if (params && params.get("view") === "list") return { view: "list" };
       if (params && params.get("common")) return { view: "common", key: params.get("common") };
